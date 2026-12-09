@@ -46,6 +46,11 @@ alertmanager:
               storage: 2Gi
 
 grafana:
+  serviceMonitor:
+    # Grafana serves under /grafana; /metrics 301-redirects to localhost, so scrape the real path.
+  serviceMonitor:
+    # Grafana serves under /grafana; /metrics 301-redirects to localhost, so scrape the real path.
+    path: /grafana/metrics
   # adminPassword is passed by install.sh
   persistence:
     enabled: true
