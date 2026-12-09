@@ -43,6 +43,7 @@ helm upgrade --install aws-load-balancer-controller eks/aws-load-balancer-contro
   --namespace kube-system --version "$LBC_CHART_VERSION" \
   --set clusterName="$CLUSTER" --set region="$REGION" --set vpcId="$VPC_ID" \
   --set serviceAccount.create=true --set serviceAccount.name=aws-load-balancer-controller \
+  --set keepTLSSecret=true \
   --wait
 
 echo "==> Scrape targets for the EC2 servers (node_exporter on :9100)"
