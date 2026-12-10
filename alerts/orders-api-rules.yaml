@@ -58,7 +58,7 @@ spec:
               sum(rate(http_requests_total{namespace="prod", route!~"/health.*", status=~"5.."}[1h]))
               / sum(rate(http_requests_total{namespace="prod", route!~"/health.*"}[1h]))
             ) > (14.4 * 0.001)
-            and
+            and on()
             orders:error_ratio:rate5m{namespace="prod"} > (14.4 * 0.001)
           for: 2m
           labels:
