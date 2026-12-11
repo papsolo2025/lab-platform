@@ -1,0 +1,25 @@
+# Blackbox exporter: HTTP health probes from inside EKS
+# Postmortem 2026-12-10, action 1 (Nexus and SonarQube went down unnoticed)
+fullnameOverride: blackbox-exporter
+
+config:
+  modules:
+    http_2xx:
+      prober: http
+      timeout: 5s
+      http:
+        preferred_ip_protocol: ip4
+    http_sonarqube_up:
+      prober: http
+      timeout: 5s
+      http:
+        preferred_ip_protocol: ip4
+        fail_if_body_not_matches_regexp:
+          - '"status":"UP"'
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    memory: 64Mi
