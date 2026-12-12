@@ -1,0 +1,41 @@
+# Blackbox probes for the tools server (10.20.0.43). Needs label release=monitoring
+# to match the Prometheus probeSelector.
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: nexus
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  jobName: blackbox-nexus
+  interval: 30s
+  module: http_2xx
+  prober:
+    url: blackbox-exporter.monitoring.svc:9115
+  targets:
+    staticConfig:
+      static:
+        - http://10.20.0.43:8081/service/rest/v1/status
+      labels:
+        service: nexus
+---
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: sonarqube
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  jobName: blackbox-sonarqube
+  interval: 30s
+  module: http_sonarqube_up
+  prober:
+    url: blackbox-exporter.monitoring.svc:9115
+  targets:
+    staticConfig:
+      static:
+        - http://10.20.0.43:9000/api/system/status
+      labels:
+        service: sonarqube

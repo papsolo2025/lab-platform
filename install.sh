@@ -75,6 +75,14 @@ helm upgrade --install monitoring prometheus-community/kube-prometheus-stack \
   --set-string grafana.ingress.annotations."alb\.ingress\.kubernetes\.io/inbound-cidrs"="$MY_IP_CIDR" \
   --wait --timeout 10m
 
+echo "==> Blackbox exporter (HTTP probes for Nexus and SonarQube)"
+BLACKBOX_CHART_VERSION="${BLACKBOX_CHART_VERSION:-12.1.1}"
+helm upgrade --install blackbox prometheus-community/prometheus-blackbox-exporter \
+  --namespace monitoring --version "$BLACKBOX_CHART_VERSION" \
+  -f values/blackbox-exporter.yaml \
+  --wait --timeout 5m
+kubectl apply -f probes/
+
 echo "==> Alert rules"
 kubectl apply -f alerts/
 

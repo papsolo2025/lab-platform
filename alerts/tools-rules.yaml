@@ -1,0 +1,41 @@
+# Nexus and SonarQube availability (postmortem 2026-12-10, action 1).
+# Gated on the tools server's node_exporter being up, so the nightly 23:00 stop doesn't page.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: tools-rules
+  namespace: monitoring
+spec:
+  groups:
+    - name: tools.blackbox
+      rules:
+        - alert: NexusDown
+          expr: |
+            probe_success{job="blackbox-nexus"} == 0
+              and on() up{job="ec2-node-exporter", role="tools"} == 1
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Nexus is not answering on the tools server"
+            description: "Blackbox probe of {{ $labels.instance }} has failed for 5 minutes while the tools server is up."
+            runbook_url: "https://github.com/papsolo2025/lab-ops/blob/main/runbooks/nexus-down.md"
+        - alert: SonarQubeDown
+          expr: |
+            probe_success{job="blackbox-sonarqube"} == 0
+              and on() up{job="ec2-node-exporter", role="tools"} == 1
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "SonarQube is not UP on the tools server"
+            description: "{{ $labels.instance }} has not returned status UP for 5 minutes while the tools server is up."
+            runbook_url: "https://github.com/papsolo2025/lab-ops/blob/main/runbooks/sonarqube-db-auth.md"
+        - alert: BlackboxProbesMissing
+          expr: absent(probe_success{job=~"blackbox-.*"})
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "No blackbox probe results in Prometheus"
+            description: "The blackbox exporter or its Probes are broken, so Nexus and SonarQube are unmonitored."
